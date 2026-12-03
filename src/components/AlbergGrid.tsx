@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { Bookmark, Navigation, RotateCw } from 'lucide-react';
-import { Alberg, getMapsDirectionsUrl } from '../data/albergs';
+import {
+  Alberg,
+  SortMode,
+  getAlbergTimeGroupLabel,
+  getMapsDirectionsUrl,
+} from '../data/albergs';
 import { AlbergScoreSummary, MAX_FAVORITES } from '../utils/shareState';
 import { ResilientImage } from './ResilientImage';
 
 interface AlbergGridProps {
   albergs: Alberg[];
+  sortMode: SortMode;
   myPicks: string[];
   onTogglePick: (id: string) => void;
   onOpenDetail: (alberg: Alberg) => void;
@@ -14,6 +20,7 @@ interface AlbergGridProps {
 
 export function AlbergGrid({
   albergs,
+  sortMode,
   myPicks,
   onTogglePick,
   onOpenDetail,
@@ -26,7 +33,7 @@ export function AlbergGrid({
       <div className="bg-white border border-[#E2E4DF] rounded-2xl p-12 text-center">
         <p className="font-serif text-xl text-[#171C18]">No s&apos;ha trobat cap alberg.</p>
         <p className="text-sm text-[#555F58] mt-2">
-          Ajusta el filtre de temps en cotxe o la cerca per veure més opcions.
+          Ajusta el rang de trajecte o la cerca per veure més opcions.
         </p>
       </div>
     );
@@ -85,7 +92,7 @@ export function AlbergGrid({
             <div className="p-5 flex-1 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 text-xs text-[#555F58]">
-                  <span>{alberg.groupLabel}</span>
+                  <span>{getAlbergTimeGroupLabel(alberg, sortMode)}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
                     Transport {alberg.publicTransportDurationShort}

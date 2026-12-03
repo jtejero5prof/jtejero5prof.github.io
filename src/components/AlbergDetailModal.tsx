@@ -1,12 +1,18 @@
 import { useEffect } from 'react';
 import { Bookmark, ExternalLink, Navigation, X } from 'lucide-react';
-import { Alberg, getMapsDirectionsUrl } from '../data/albergs';
+import {
+  Alberg,
+  SortMode,
+  getAlbergTimeGroupLabel,
+  getMapsDirectionsUrl,
+} from '../data/albergs';
 import { AlbergScoreSummary, MAX_FAVORITES } from '../utils/shareState';
 import { ResilientImage } from './ResilientImage';
 import { TopographicProfile } from './TopographicProfile';
 
 interface AlbergDetailModalProps {
   alberg: Alberg | null;
+  sortMode: SortMode;
   onClose: () => void;
   pickRank: number; // -1 if not picked, 0..4 for #1..#5
   totalPicksCount: number;
@@ -16,6 +22,7 @@ interface AlbergDetailModalProps {
 
 export function AlbergDetailModal({
   alberg,
+  sortMode,
   onClose,
   pickRank,
   totalPicksCount,
@@ -54,7 +61,7 @@ export function AlbergDetailModal({
         <div className="px-4 sm:px-6 py-4 border-b border-[#ECEEE9] flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#555F58]">
-              <span>{alberg.groupLabel}</span>
+              <span>{getAlbergTimeGroupLabel(alberg, sortMode)}</span>
               <span aria-hidden="true">·</span>
               <span>{alberg.comarca}</span>
               <span aria-hidden="true">·</span>

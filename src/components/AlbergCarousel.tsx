@@ -10,6 +10,7 @@ import {
 import {
   Alberg,
   SortMode,
+  getAlbergTimeGroupLabel,
   getMapsDirectionsUrl,
 } from '../data/albergs';
 import { AlbergScoreSummary, MAX_FAVORITES } from '../utils/shareState';
@@ -143,9 +144,9 @@ export function AlbergCarousel({
       onTouchEnd={handleTouchEnd}
     >
       {/* Carousel Stage */}
-      <div className="relative flex items-center justify-center lg:gap-6 xl:gap-8 py-1">
+      <div className="relative flex items-start justify-center gap-3 xl:gap-4 py-1">
         {/* Peeking Previous Card (Desktop) */}
-        <div className="hidden lg:block w-[260px] xl:w-[300px] shrink-0">
+        <div className="hidden xl:block w-[260px] shrink-0">
           {prevAlberg ? (
             <button
               type="button"
@@ -186,20 +187,20 @@ export function AlbergCarousel({
           onClick={goPrev}
           disabled={safeIndex === 0}
           aria-label="Alberg anterior"
-          className="hidden lg:flex z-20 shrink-0 w-11 h-11 rounded-full bg-white border border-[#D4D8D2] text-[#171C18] items-center justify-center shadow-sm transition-all duration-150 hover:border-[#1B4D3E] hover:text-[#1B4D3E] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+          className="hidden xl:flex z-20 shrink-0 w-11 h-11 rounded-full bg-white border border-[#D4D8D2] text-[#171C18] items-center justify-center shadow-sm transition-all duration-150 hover:border-[#1B4D3E] hover:text-[#1B4D3E] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
 
         {/* Center Active 3D Flip Card Wrapper (strictly fits 100% width on mobile!) */}
-        <div className="relative w-full max-w-[540px] min-w-0">
+        <div className="relative w-full max-w-[460px] min-w-0">
           {/* Mobile Semi-Transparent Floating Prev/Next Overlay Buttons */}
           <button
             type="button"
             onClick={goPrev}
             disabled={safeIndex === 0}
             aria-label="Alberg anterior"
-            className="lg:hidden absolute left-2.5 top-[110px] sm:top-[134px] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/45 hover:bg-black/65 active:bg-black/75 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shadow-md transition-opacity duration-150 disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="xl:hidden absolute left-2.5 top-[110px] sm:top-[134px] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/45 hover:bg-black/65 active:bg-black/75 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shadow-md transition-opacity duration-150 disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -209,7 +210,7 @@ export function AlbergCarousel({
             onClick={goNext}
             disabled={safeIndex === albergs.length - 1}
             aria-label="Següent alberg"
-            className="lg:hidden absolute right-2.5 top-[110px] sm:top-[134px] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/45 hover:bg-black/65 active:bg-black/75 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shadow-md transition-opacity duration-150 disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="xl:hidden absolute right-2.5 top-[110px] sm:top-[134px] -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/45 hover:bg-black/65 active:bg-black/75 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shadow-md transition-opacity duration-150 disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ArrowRight className="w-5 h-5" />
           </button>
@@ -262,7 +263,7 @@ export function AlbergCarousel({
                   {/* Bottom Overlay Title on Scrim */}
                   <div className="absolute bottom-3.5 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5 text-white">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/85">
-                      <span>{current.groupLabel}</span>
+                      <span>{getAlbergTimeGroupLabel(current, sortMode)}</span>
                       <span aria-hidden="true">·</span>
                       <span>{current.comarca}</span>
                       <span aria-hidden="true">·</span>
@@ -506,13 +507,13 @@ export function AlbergCarousel({
           onClick={goNext}
           disabled={safeIndex === albergs.length - 1}
           aria-label="Següent alberg"
-          className="hidden lg:flex z-20 shrink-0 w-11 h-11 rounded-full bg-white border border-[#D4D8D2] text-[#171C18] items-center justify-center shadow-sm transition-all duration-150 hover:border-[#1B4D3E] hover:text-[#1B4D3E] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+          className="hidden xl:flex z-20 shrink-0 w-11 h-11 rounded-full bg-white border border-[#D4D8D2] text-[#171C18] items-center justify-center shadow-sm transition-all duration-150 hover:border-[#1B4D3E] hover:text-[#1B4D3E] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
         >
           <ArrowRight className="w-5 h-5" />
         </button>
 
         {/* Peeking Next Card (Desktop) */}
-        <div className="hidden lg:block w-[260px] xl:w-[300px] shrink-0">
+        <div className="hidden xl:block w-[260px] shrink-0">
           {nextAlberg ? (
             <button
               type="button"
