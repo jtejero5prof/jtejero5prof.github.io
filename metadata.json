@@ -1,0 +1,6 @@
+{
+  "name": "Rutes Xanascat",
+  "description": "Guia interactiva sense registre per descobrir, comparar i votar amb la família quin alberg Xanascat triar segons el temps de trajecte, el transport i l'entorn natural.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
