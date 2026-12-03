@@ -35,37 +35,75 @@ export interface Alberg {
   officialUrl: string;
 }
 
-export const TIME_GROUPS: {
+export interface TimeGroup {
   id: TimeGroupId | 'tots';
   label: string;
   shortLabel: string;
   rangeDescription: string;
-}[] = [
-  {
-    id: 'tots',
-    label: 'Tots els albergs',
-    shortLabel: 'Tots',
-    rangeDescription: 'De 50 min a 3 h 30 min · 21 albergs',
-  },
-  {
-    id: 'grup-1',
-    label: "Menys d'1 hora en cotxe",
-    shortLabel: "Menys d'1 h",
-    rangeDescription: '50 min – 1 h · 3 albergs',
-  },
-  {
-    id: 'grup-2',
-    label: 'Entre 1 i 2 hores en cotxe',
-    shortLabel: 'Entre 1 i 2 h',
-    rangeDescription: '1 h – 2 h · 11 albergs',
-  },
-  {
-    id: 'grup-3',
-    label: 'Més de 2 hores en cotxe',
-    shortLabel: 'Més de 2 h',
-    rangeDescription: '2 h 5 min – 3 h 30 min · 7 albergs',
-  },
-];
+}
+
+const TIME_GROUP_DEFINITIONS: Record<
+  TimeGroupId | 'tots',
+  Omit<TimeGroup, 'rangeDescription'>
+> = {
+  tots: { id: 'tots', label: 'Tots els albergs', shortLabel: 'Tots' },
+  'grup-1': { id: 'grup-1', label: "Menys d'1 hora", shortLabel: "Menys d'1 h" },
+  'grup-2': { id: 'grup-2', label: 'Entre 1 i 2 hores', shortLabel: 'Entre 1 i 2 h' },
+  'grup-3': { id: 'grup-3', label: 'Més de 2 hores', shortLabel: 'Més de 2 h' },
+};
+
+function getDurationMinutes(alberg: Alberg, mode: SortMode): number {
+  return mode === 'publicTransport' ? alberg.publicTransportMinutes : alberg.carTimeMinutes;
+}
+
+function getDurationLabel(alberg: Alberg, mode: SortMode): string {
+  return mode === 'publicTransport'
+    ? alberg.publicTransportDurationShort
+    : alberg.carDurationShort;
+}
+
+export function getAlbergTimeGroupId(alberg: Alberg, mode: SortMode): TimeGroupId {
+  if (mode === 'carTime') return alberg.groupId;
+  if (alberg.publicTransportMinutes <= 60) return 'grup-1';
+  if (alberg.publicTransportMinutes <= 120) return 'grup-2';
+  return 'grup-3';
+}
+
+export function getAlbergTimeGroupLabel(alberg: Alberg, mode: SortMode): string {
+  if (mode === 'carTime') return alberg.groupLabel;
+  const group = TIME_GROUP_DEFINITIONS[getAlbergTimeGroupId(alberg, mode)];
+  return `${group.label} en transport públic`;
+}
+
+export function getTimeGroups(albergs: Alberg[], mode: SortMode): TimeGroup[] {
+  const unit = mode === 'publicTransport' ? 'transport públic' : 'cotxe';
+
+  return Object.values(TIME_GROUP_DEFINITIONS).map((group) => {
+    const members =
+      group.id === 'tots'
+        ? albergs
+        : albergs.filter((alberg) => getAlbergTimeGroupId(alberg, mode) === group.id);
+    const orderedMembers = [...members].sort(
+      (a, b) => getDurationMinutes(a, mode) - getDurationMinutes(b, mode),
+    );
+    const range =
+      orderedMembers.length > 1
+        ? `De ${getDurationLabel(orderedMembers[0], mode)} a ${getDurationLabel(orderedMembers[orderedMembers.length - 1], mode)}`
+        : orderedMembers.length === 1
+          ? getDurationLabel(orderedMembers[0], mode)
+        : 'Cap alberg en aquest rang';
+    const count = members.length;
+
+    return {
+      ...group,
+      label:
+        group.id === 'tots'
+          ? group.label
+          : `${group.label} en ${unit}`,
+      rangeDescription: `${range} · ${count} ${count === 1 ? 'alberg' : 'albergs'}`,
+    };
+  });
+}
 
 export const ALBERGS: Alberg[] = [
   // GRUP 1: Menys d'1 hora en cotxe

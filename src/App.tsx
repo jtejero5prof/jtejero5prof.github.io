@@ -4,8 +4,9 @@ import {
   ALBERGS,
   Alberg,
   SortMode,
-  TIME_GROUPS,
   TimeGroupId,
+  getAlbergTimeGroupId,
+  getTimeGroups,
   sortAlbergs,
 } from './data/albergs';
 import { AlbergCarousel } from './components/AlbergCarousel';
@@ -42,6 +43,7 @@ export default function App() {
   const [groupVotes, setGroupVotes] = useState<FriendVote[]>(initialShare.groupVotes);
   const [showSharedNotice, setShowSharedNotice] = useState(initialShare.cameFromSharedLink);
   const [maxPicksNotice, setMaxPicksNotice] = useState(false);
+  const timeGroups = useMemo(() => getTimeGroups(ALBERGS, sortMode), [sortMode]);
 
   useEffect(() => {
     persistLocalState(myPicks, myName, groupVotes);
@@ -50,7 +52,9 @@ export default function App() {
   const filteredAlbergs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const subset = ALBERGS.filter((a) => {
-      if (selectedGroup !== 'tots' && a.groupId !== selectedGroup) return false;
+      if (selectedGroup !== 'tots' && getAlbergTimeGroupId(a, sortMode) !== selectedGroup) {
+        return false;
+      }
       if (!q) return true;
       return (
         a.name.toLowerCase().includes(q) ||
@@ -126,13 +130,6 @@ export default function App() {
     });
   };
 
-  const handleNavGroup = (group: TimeGroupId) => {
-    setSelectedGroup(group);
-    if (viewMode === 'comparador') {
-      setViewMode('carrusel');
-    }
-  };
-
   const totalActionCount = myPicks.length;
 
   return (
@@ -155,44 +152,11 @@ export default function App() {
             Rutes Xanascat
           </a>
 
-          {/* Zone 2: 4 Clean Single-Line Nav Links */}
+          {/* Zone 2: Primary Navigation */}
           <nav
             aria-label="Navegació principal"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#555F58]"
+            className="hidden md:flex items-center text-sm font-medium text-[#555F58]"
           >
-            <button
-              type="button"
-              onClick={() => handleNavGroup('grup-1')}
-              className={`hover:text-[#171C18] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                viewMode !== 'comparador' && selectedGroup === 'grup-1'
-                  ? 'text-[#1B4D3E] border-[#1B4D3E]'
-                  : 'border-transparent'
-              }`}
-            >
-              Menys d&apos;1 h
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavGroup('grup-2')}
-              className={`hover:text-[#171C18] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                viewMode !== 'comparador' && selectedGroup === 'grup-2'
-                  ? 'text-[#1B4D3E] border-[#1B4D3E]'
-                  : 'border-transparent'
-              }`}
-            >
-              Entre 1 i 2 h
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavGroup('grup-3')}
-              className={`hover:text-[#171C18] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                viewMode !== 'comparador' && selectedGroup === 'grup-3'
-                  ? 'text-[#1B4D3E] border-[#1B4D3E]'
-                  : 'border-transparent'
-              }`}
-            >
-              Més de 2 h
-            </button>
             <button
               type="button"
               onClick={() => setViewMode('comparador')}
@@ -275,17 +239,13 @@ export default function App() {
 
         {/* Editorial Title + Compact Intro */}
         <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-2">
-          <div className="max-w-2xl">
+          <div>
             <p className="text-xs text-[#555F58]">
               21 albergs Xanascat · Ordenats per temps de trajecte · Sense registre
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#171C18] mt-1.5 leading-tight">
               Tria el proper alberg: vacances en família
             </h1>
-            <p className="text-sm sm:text-[15px] text-[#4B544E] mt-2 leading-relaxed">
-              Filtra pel temps en cotxe, llisca entre albergs i clica cada targeta per girar-la i
-              veure l&apos;entorn verd real. Selecciona i ordena els teus preferits de l&apos;1 al 5.
-            </p>
           </div>
 
           {/* Search Box */}
@@ -304,12 +264,12 @@ export default function App() {
 
         {/* Time Group Selector + View Controls Toolbar */}
         <section
-          aria-label="Selector de temps en cotxe i format de vista"
+          aria-label="Selector de rang de trajecte i format de vista"
           className="space-y-3"
         >
           {/* 4-Column Interactive Time Band Selector */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {TIME_GROUPS.map((group) => {
+            {timeGroups.map((group) => {
               const active = selectedGroup === group.id;
               return (
                 <button
@@ -432,6 +392,7 @@ export default function App() {
           {viewMode === 'graella' && (
             <AlbergGrid
               albergs={filteredAlbergs}
+              sortMode={sortMode}
               myPicks={myPicks}
               onTogglePick={handleTogglePick}
               onOpenDetail={setDetailAlberg}
@@ -442,6 +403,7 @@ export default function App() {
           {viewMode === 'comparador' && (
             <ComparatorView
               albergs={filteredAlbergs}
+              sortMode={sortMode}
               myPicks={myPicks}
               onTogglePick={handleTogglePick}
               onOpenDetail={setDetailAlberg}
@@ -481,6 +443,7 @@ export default function App() {
       {/* Expanded Hostel Detail Modal */}
       <AlbergDetailModal
         alberg={detailAlberg}
+        sortMode={sortMode}
         onClose={() => setDetailAlberg(null)}
         pickRank={detailAlberg ? myPicks.indexOf(detailAlberg.id) : -1}
         totalPicksCount={myPicks.length}

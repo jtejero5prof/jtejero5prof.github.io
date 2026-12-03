@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { Bookmark, ExternalLink, Navigation } from 'lucide-react';
-import { Alberg, getMapsDirectionsUrl } from '../data/albergs';
+import {
+  Alberg,
+  SortMode,
+  getAlbergTimeGroupLabel,
+  getMapsDirectionsUrl,
+} from '../data/albergs';
 import { AlbergScoreSummary } from '../utils/shareState';
 
 interface ComparatorViewProps {
   albergs: Alberg[];
+  sortMode: SortMode;
   myPicks: string[];
   onTogglePick: (id: string) => void;
   onOpenDetail: (alberg: Alberg) => void;
@@ -14,6 +20,7 @@ interface ComparatorViewProps {
 
 export function ComparatorView({
   albergs,
+  sortMode,
   myPicks,
   onTogglePick,
   onOpenDetail,
@@ -149,7 +156,7 @@ export function ComparatorView({
                           </span>
                         </button>
                         <div className="text-xs text-[#555F58] mt-0.5">
-                          {alberg.comarca} · {alberg.groupLabel}
+                          {alberg.comarca} · {getAlbergTimeGroupLabel(alberg, sortMode)}
                         </div>
                       </td>
                       <td className="py-4 px-4 font-mono tabular-nums text-xs text-[#171C18] whitespace-nowrap">
